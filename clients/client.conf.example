@@ -1,0 +1,20 @@
+# Пример клиентского конфига — реальный генерирует setup-wireguard.sh
+# в /etc/wireguard/clients/clientN.conf (со сгенерированными ключами и правильным Endpoint).
+#
+# Один и тот же файл работает и для Windows (импорт в WireGuard.app),
+# и для Android (импорт файла или сканирование QR из clientN.qr.png).
+
+[Interface]
+PrivateKey = <CLIENT_PRIVATE_KEY>
+Address = 10.8.0.2/32
+DNS = 1.1.1.1, 8.8.8.8
+# MTU 1380 — безопасное значение для VPS за NAT/PPPoE, исключает MTU-чёрные дыры.
+MTU = 1380
+
+[Peer]
+PublicKey = <SERVER_PUBLIC_KEY>
+PresharedKey = <CLIENT_PSK>
+# full-tunnel: весь IPv4 и IPv6 трафик в VPN
+AllowedIPs = 0.0.0.0/0, ::/0
+Endpoint = <SERVER_PUBLIC_IP>:443
+PersistentKeepalive = 25

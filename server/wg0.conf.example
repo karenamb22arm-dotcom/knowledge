@@ -1,0 +1,27 @@
+# /etc/wireguard/wg0.conf — пример итогового серверного конфига.
+# Реальный файл генерирует setup-wireguard.sh с правильными ключами/IP.
+# Этот пример — просто чтобы видеть структуру.
+
+[Interface]
+Address = 10.8.0.1/24
+ListenPort = 443
+PrivateKey = <SERVER_PRIVATE_KEY>
+SaveConfig = false
+
+# Поднятие туннеля: включаем форвардинг + NAT + явный ACCEPT в FORWARD
+# (iptables -I вставляет в начало цепочки, поэтому Docker'овский DROP не сработает раньше).
+PostUp = sysctl -w net.ipv4.ip_forward=1
+PostUp = iptables -I FORWARD 1 -i %i -j ACCEPT
+PostUp = iptables -I FORWARD 1 -o %i -j ACCEPT
+PostUp = iptables -t nat -I POSTROUTING 1 -s 10.8.0.0/24 -o eth0 -j MASQUERADE
+
+# Снятие туннеля: удаляем ровно те же правила
+PostDown = iptables -D FORWARD -i %i -j ACCEPT
+PostDown = iptables -D FORWARD -o %i -j ACCEPT
+PostDown = iptables -t nat -D POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE
+
+[Peer]
+# client1 (Windows / Android)
+PublicKey = <CLIENT1_PUBLIC_KEY>
+PresharedKey = <CLIENT1_PSK>
+AllowedIPs = 10.8.0.2/32
